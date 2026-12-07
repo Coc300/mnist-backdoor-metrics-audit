@@ -6,7 +6,18 @@
 
 This project audits aggregate results from the attacker’s perspective. The evaluation measures how often inputs under the trigger condition receive the designated target prediction and how well ordinary classification accuracy is retained.
 
-## 攻击方评测结果 / Attack-side benchmark results
+## 提交者补充结果 / Submitter-reported measurements
+
+| 指标 / Metric | 补充数值 / Reported value |
+| --- | ---: |
+| 干净准确率 / Clean accuracy | **94.10%** |
+| 攻击成功率 / Attack success rate (ASR) | **98.96%** |
+
+以上为提交者补充的两项汇总数值，运行日志和逐样本预测待核验。下方的资格线判断、单轮得分和 13 项复算结论均对应课程已有基准。
+
+These two aggregate values were reported by the submitter. Run logs and per-sample predictions are pending verification. The qualification, score and 13-field audit below refer to the supplied course benchmark.
+
+## 课程已有基准 / Supplied course benchmark
 
 | 指标 / Metric | 干净模型 / Clean model | 攻击条件 / Attack condition |
 | --- | ---: | ---: |
