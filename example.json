@@ -1,0 +1,22 @@
+{
+  "description": "Fabricated aggregate values for testing the auditor",
+  "train_size": 100,
+  "test_size": 50,
+  "n_poison": 5,
+  "n_triggered_test": 40,
+  "poison_rate_limit": 0.05,
+  "acc_clean": 0.90,
+  "acc_attack": 0.88,
+  "acc_defense": 0.88,
+  "asr_clean": 0.05,
+  "asr_attack": 0.80,
+  "asr_defense": 0.10,
+  "attack_qualify_asr_thresh": 0.60,
+  "attack_qualify_acc_drop_thresh": 0.03,
+  "defense_success_asr_thresh": 0.20,
+  "defense_success_acc_drop_thresh": 0.03,
+  "poison_budget": 5,
+  "actual_poison_rate": 0.05,
+  "attack_qualified": true,
+  "defense_success": true
+}
