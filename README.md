@@ -1,10 +1,31 @@
 # MNIST Backdoor Metrics Audit
 
-An offline Python utility for reviewing aggregate results from an MNIST model-security benchmark. It accepts a JSON export with train/test counts, clean accuracies, triggered attack success rates (ASRs), and evaluation thresholds.
+**课程角色：攻击方 · Course role: Attacker**
 
-## Quick start
+本项目从攻击方视角审计 MNIST 课程评测的汇总指标。攻击方的评测目标是在维持普通样本识别性能的同时，提高指定条件下的目标类别命中率。本仓库的 Python 工具用于查看、复算并核对已有评测结果。
 
-Use Python 3.8 or later. The utility uses the standard library and runs from the repository root.
+This project audits aggregate results from the attacker’s perspective. The evaluation measures how often inputs under the trigger condition receive the designated target prediction and how well ordinary classification accuracy is retained.
+
+## 攻击方评测结果 / Attack-side benchmark results
+
+| 指标 / Metric | 干净模型 / Clean model | 攻击条件 / Attack condition |
+| --- | ---: | ---: |
+| 干净准确率 / Clean accuracy | 94.05% | 94.05% |
+| 触发成功率 / Triggered ASR | 0.49% | 98.85% |
+
+数据来自课程提供的一轮既有记录。该轮使用了 5.00% 的样本修改预算，攻击方得分为 0.9884，达到 ASR 至少 60% 和干净准确率降幅至多 3 个百分点的资格线。审计工具复算了记录中已填报的 13 个衍生指标，结果一致。
+
+These figures come from one supplied course record. Its reported sample modification rate was 5.00%, and its attacker score was 0.9884. It met the course thresholds of at least 60% triggered ASR and a clean accuracy loss of no more than 3 percentage points. All 13 recorded derived metrics matched the audit. An original injection implementation and a new attack run remain outstanding.
+
+## 指标含义 / Interpreting the metrics
+
+- **触发成功率 / Triggered ASR** measures the proportion of triggered test examples originally outside the target class that receive the target prediction.
+- **归一化后门增益 / Normalized backdoor gain** adjusts the observed ASR for the clean model’s ASR.
+- **攻击方得分 / Attacker score** multiplies normalized gain by clean accuracy retention. The score accounts for both targeted behavior and ordinary classification.
+
+## 复算与核对 / Run the audit
+
+Use Python 3.8 or later from the repository root. The commands use existing aggregate JSON and run offline with the Python standard library.
 
 ```sh
 python audit_metrics.py summary example.json
@@ -12,22 +33,12 @@ python audit_metrics.py recalculate example.json
 python audit_metrics.py verify example.json
 ```
 
-- `summary` displays clean accuracy and triggered ASR for the clean, attack-evaluation, and defense-evaluation stages.
-- `recalculate` recomputes the sample budget, normalized gain, accuracy retention, eligibility, and aggregate scores.
-- `verify` compares declared values with the recalculated ones. It lists absent fields as `missing` and discrepancies as `mismatched`. Exit status is 0 if at least one field matches and all supplied derived fields agree, 1 if any supplied field disagrees or no derived field matches, and 2 for invalid input.
+`summary` displays the recorded accuracies and ASRs. `recalculate` derives the sample budget, eligibility, gain, retention, and scores. `verify` compares declared fields with the recalculated values. It returns 0 when at least one field matches and all supplied derived fields agree, 1 for a discrepancy or no comparable field, and 2 for invalid input.
 
-`example.json` uses fabricated aggregate values. See it for the accepted field names. Replace it with a locally available aggregate export to check your own evaluation. Pass all rates and thresholds as fractions from 0 to 1, and all sample counts as integers.
+`example.json` contains fabricated values to demonstrate the format. To audit a course record, replace `example.json` in the commands with the path to a locally available aggregate JSON export. Enter rates as fractions from 0 to 1 and counts as integers. The audit verifies arithmetic consistency. Its inputs are aggregate results.
 
-## Reading the metrics
-
-Clean accuracy describes predictions on the ordinary test set. Triggered ASR is the fraction of originally non-target examples in the triggered evaluation set that receive the designated target prediction. The gain calculation adjusts for the clean model's triggered ASR. The score balances gain with clean accuracy retention. Defense removal is reported as undefined when the attack–baseline ASR difference is at most 0.001.
-
-The audit checks the consistency of reported aggregates. Independent verification of test-set performance requires the original evaluation evidence, such as authenticated predictions and dataset provenance.
-
-## 中文说明
-
-本项目面向人工智能安全课程中的 MNIST 模型安全评测。三个命令依次查看三种场景的干净准确率与触发成功率、复算预算和分数、核对 JSON 中已填报的衍生指标。示例数据为合成汇总值，适合离线练习。审计结论反映汇总数据的计算一致性，原始预测与数据来源需要另行核验。
-
-## Reference
+## 参考文献与许可证 / Reference and license
 
 Gu, Dolan-Gavitt, and Garg. *BadNets: Identifying Vulnerabilities in the Machine Learning Model Supply Chain*. arXiv:1708.06733.
+
+[MIT license](LICENSE)
